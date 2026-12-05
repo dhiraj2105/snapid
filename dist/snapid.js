@@ -1,38 +1,56 @@
-import { ALPHABETS, DEFAULTS, MAX_SIZE } from "./constants.js";
-import { encodeBase } from "./utils/encode.js";
-import { getRandomBytes } from "./utils/random.js";
+import { DEFAULTS, DEFAULT_SIZES } from "./constants.js";
+import { randomString } from "./utils/encode.js";
 import { getTimePrefix } from "./utils/time.js";
+import { assertAlphabet, assertSize, readOptions } from "./utils/validate.js";
+const SNAPID_OPTIONS = ["size", "time", "alphabet"];
+const SEEDED_OPTIONS = ["size", "alphabet"];
+const seedHint = (key) => key === "seed"
+    ? " Seeded IDs are predictable, so they moved to seededId(seed, options)."
+    : "";
 /**
- * Generate a short identifier using secure random bytes.
+ * Generate an unpredictable, URL-safe identifier from cryptographically secure,
+ * unbiased random bytes. With default options it has at least 128 bits of entropy.
  *
- * @param options - Optional length, alphabet, timestamp, and seed settings.
+ * @param options - Optional length, alphabet, and timestamp settings.
  * @returns A URL-safe identifier.
- * @throws {TypeError} When an option has an unsupported type or value.
- * @throws {RangeError} When `size` is outside the supported range.
+ * @throws {TypeError} When options are not a plain object, contain an unknown key, or have a wrong type.
+ * @throws {RangeError} When `size` is outside 1–1024.
+ * @throws {Error} When no secure random source is available.
  */
 export function snapid(options = {}) {
-    if (options === null || typeof options !== "object") {
-        throw new TypeError("Snap ID options must be an object");
-    }
-    const { size, time, alphabet, seed } = { ...DEFAULTS, ...options };
-    if (!Number.isInteger(size) || size < 1 || size > MAX_SIZE) {
-        throw new RangeError(`size must be an integer from 1 through ${MAX_SIZE}`);
-    }
+    const opts = readOptions(options, SNAPID_OPTIONS, seedHint);
+    const alphabet = opts.alphabet === undefined ? DEFAULTS.alphabet : opts.alphabet;
+    assertAlphabet(alphabet);
+    const size = opts.size === undefined ? DEFAULT_SIZES[alphabet] : opts.size;
+    assertSize(size);
+    const time = opts.time === undefined ? DEFAULTS.time : opts.time;
     if (typeof time !== "boolean") {
         throw new TypeError("time must be a boolean");
     }
-    if (typeof alphabet !== "string" || !(alphabet in ALPHABETS)) {
-        throw new TypeError("alphabet must be one of: base58, base62, hex");
-    }
-    if (seed !== undefined && typeof seed !== "string") {
-        throw new TypeError("seed must be a string");
-    }
-    // Seeded generation is deterministic; regular generation uses OS/browser randomness.
-    const bytes = getRandomBytes(size, seed);
-    const randomSegment = encodeBase(bytes, alphabet);
     // A timestamp prefix makes IDs created later sort after IDs created earlier.
     const timestampSegment = time ? getTimePrefix(alphabet) : "";
-    return timestampSegment + randomSegment;
+    return timestampSegment + randomString(size, alphabet);
+}
+/**
+ * Generate a deterministic identifier: the same seed and options always give the same ID.
+ *
+ * NOT SECURE. Anyone who knows or can guess the seed can reproduce the ID. Use it
+ * only for test fixtures and repeatable sample data, never for tokens, secrets,
+ * session or reset links, or any ID that must not be guessed.
+ *
+ * @param seed - Non-empty string of at most 4096 characters.
+ * @param options - Optional length and alphabet settings.
+ * @returns A reproducible identifier.
+ * @throws {TypeError} When `seed` or options are invalid.
+ * @throws {RangeError} When `size` is outside 1–1024.
+ */
+export function seededId(seed, options = {}) {
+    const opts = readOptions(options, SEEDED_OPTIONS);
+    const alphabet = opts.alphabet === undefined ? DEFAULTS.alphabet : opts.alphabet;
+    assertAlphabet(alphabet);
+    const size = opts.size === undefined ? DEFAULT_SIZES[alphabet] : opts.size;
+    assertSize(size);
+    return randomString(size, alphabet, seed);
 }
 /** Backward-compatible named alias for {@link snapid}. */
 export const SnapId = snapid;

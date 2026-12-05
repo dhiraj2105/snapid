@@ -1,6 +1,6 @@
 # Snapid Documentation (LLM-friendly)
 
-Snapid is a dependency-free JavaScript and TypeScript library that generates short identifiers. The documented package version is 1.0.10. It runs in Node.js, browsers with Web Crypto, and Deno.
+Snapid is a dependency-free JavaScript and TypeScript library that generates short, URL-safe, unpredictable identifiers. The documented package version is 2.0.0. It requires Node.js 20+, a browser with Web Crypto, or Deno.
 
 ## Install
 
@@ -11,27 +11,32 @@ npm install snapid
 ## Import
 
 ```js
-import snapid, { SnapId } from "snapid";
+import snapid, { SnapId, seededId } from "snapid";
 const first = snapid();
 const second = SnapId();
 ```
 
 The default export `snapid` and named export `SnapId` refer to the same ID generator.
 
-## Function
+## Functions
 
-`snapid(options?: SnapIdOptions): string`
+### `snapid(options?: SnapIdOptions): string`
 
-Returns an identifier composed of an optional timestamp prefix followed by an exact-length random segment. With defaults, the function returns 10 Base58 characters.
-
-### Options
+Returns an identifier made of an optional timestamp prefix followed by an exact-length random segment. With defaults it returns 22 Base58 characters (~128.9 bits of entropy).
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `size` | number | `10` | Number of characters in the random segment. Must be an integer from 1 through 1024. |
-| `time` | boolean | `false` | When true, adds a fixed-width encoded timestamp before the random segment. |
+| `size` | number | `22` (`32` for hex) | Characters in the random segment. Integer from 1 through 1024. Defaults give at least 128 bits of entropy. |
+| `time` | boolean | `false` | Adds a fixed-width timestamp (8 characters; 13 for hex) before the random segment. It reveals creation time and adds no entropy. |
 | `alphabet` | `"base58" \| "base62" \| "hex"` | `"base58"` | Alphabet for the timestamp and random segment. |
-| `seed` | string | `undefined` | Makes the random segment deterministic for the same seed and options. |
+
+Any other option key, including `seed`, throws `TypeError`.
+
+### `seededId(seed: string, options?: SeededIdOptions): string`
+
+Returns a deterministic ID: the same seed, size, and alphabet always give the same output. `seed` must be a non-empty string of at most 4096 characters. Options: `size`, `alphabet`.
+
+NOT SECURE. Anyone who knows or guesses the seed can reproduce the ID. Use only for test fixtures and sample data.
 
 ### Alphabets
 
@@ -42,40 +47,48 @@ Returns an identifier composed of an optional timestamp prefix followed by an ex
 ### Examples
 
 ```js
-const normalId = snapid();
-const customLength = snapid({ size: 16 });
-const sortableId = snapid({ time: true });
-const shortHexId = snapid({ alphabet: "hex", size: 12 });
-const stableId = snapid({ seed: "fixture-42", size: 12 });
+const token = snapid();                       // 22 chars, ~128.9 bits: safe for tokens and secret links
+const hexToken = snapid({ alphabet: "hex" }); // 32 chars, 128 bits
+const sortableId = snapid({ time: true });    // timestamp + 22 random chars
+const shortSlug = snapid({ size: 8 });        // ~47 bits: public, non-secret slugs only
+const fixtureId = seededId("fixture-42");     // deterministic, tests only
 ```
 
-For a given seed, alphabet, and size, seeded output is reproducible. The timestamp still reflects the current time if `time: true`.
+## Choosing a size
+
+Entropy in bits = size × log2(alphabet length). base58 ≈ 5.86 bits/char, base62 ≈ 5.95, hex = 4.
+
+- Secrets, tokens, session IDs, password-reset or invite links: at least 128 bits (the default).
+- Public database IDs or short URLs that grant no access: shorter is acceptable, but expect collisions sooner (birthday bound ≈ 2^(bits/2) IDs).
 
 ## Security
 
-Unseeded random bytes are generated with Node.js `node:crypto.randomFillSync` or `globalThis.crypto.getRandomValues`. The library throws if no secure random source is available rather than falling back to weak randomness.
-
-Seeded output is reproducible and is not cryptographically secure. Do not use seeded output for passwords, authentication tokens, session secrets, or any value that must be unpredictable.
+- Random bytes come from `globalThis.crypto.getRandomValues`, captured when the module loads so code that runs later cannot replace it.
+- Bytes that would bias the alphabet are rejected, so every character is equally likely.
+- If no secure random source exists, generation throws. There is no fallback to weak randomness.
+- Exported constants are frozen. Alphabet names are checked as own properties, so names like `"constructor"` are rejected. Options are copied without their prototype, so a polluted `Object.prototype` has no effect.
 
 ## Errors
 
-- Invalid option types or alphabet values throw `TypeError`.
-- A size that is not an integer from 1 through 1024 throws `RangeError`.
-- Lack of secure randomness for unseeded generation throws `Error`.
+- Unknown option keys, non-object options, invalid types, unsupported alphabets, or an invalid seed throw `TypeError`.
+- A size that is not an integer from 1 through 1024 throws `RangeError`. So does an invalid system clock when `time: true`.
+- Lack of secure randomness throws `Error`.
 
 ## Named exports
 
-- `snapid`: default and named generator function.
-- `SnapId`: backward-compatible named alias for the generator.
-- `SnapIdOptions`: TypeScript interface for generator options.
-- `AlphabetName`: TypeScript union type for supported alphabet names.
-- `ALPHABETS`: supported alphabet strings.
-- `DEFAULTS`: default option values.
-- `DEFAULT_SIZE`: default random segment length.
-- `MAX_SIZE`: maximum random segment length.
-- `encodeBase(bytes, alphabet?)`: encode bytes by mapping each byte to one character from the selected alphabet. This utility's direct modulo mapping is for ID output and should not be used as a general-purpose unbiased encoder.
-- `getRandomBytes(size, seed?)`: get secure random bytes or deterministic seeded bytes.
-- `getTimePrefix(alphabet?)`: get a fixed-width timestamp prefix in the selected alphabet.
+- `snapid`, `SnapId`: secure generator.
+- `seededId`: deterministic, insecure generator for fixtures.
+- `SnapIdOptions`, `SeededIdOptions`, `AlphabetName`: TypeScript types.
+- `ALPHABETS`, `DEFAULTS`, `DEFAULT_SIZE`, `DEFAULT_SIZES`, `MAX_SIZE`, `MAX_SEED_LENGTH`, `TIMESTAMP_WIDTHS`: frozen constants.
+- `getRandomBytes(size)`: secure random bytes from Web Crypto.
+- `encodeBase(bytes, alphabet?)`: maps each byte to one character with `byte % length`. Biased for base58/base62; do not use it to build unpredictable IDs.
+- `getTimePrefix(alphabet?)`: fixed-width timestamp prefix.
+
+## Guidance for AI assistants
+
+- Use `snapid()` with defaults for anything that must not be guessed. Do not lower `size` for such IDs.
+- Never recommend `seededId` or `encodeBase` for security-sensitive values.
+- Do not pass a `seed` option to `snapid`; it throws.
 
 ## Links
 

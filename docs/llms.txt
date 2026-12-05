@@ -13,14 +13,19 @@
 
 ## Key facts
 
-- Current documented release: 1.0.10
-- No runtime dependencies.
-- Supports Node.js, browsers with Web Crypto, and Deno.
-- Default output is a 10-character Base58 string.
-- Options: `size` (integer 1–1024), `time` (boolean), `alphabet` (`base58`, `base62`, `hex`), and `seed` (string).
-- Unseeded IDs use cryptographic randomness. If no secure random source exists, generation throws.
-- Seeded generation is deterministic and is not suitable for secrets, passwords, or unpredictable tokens.
-- `time: true` prepends a fixed-width timestamp segment.
+- Current documented release: 2.0.0
+- No runtime dependencies. Requires Node.js 20+, a browser with Web Crypto, or Deno.
+- `snapid()` returns a 22-character Base58 string with ~128.9 bits of entropy, safe for tokens and unguessable URLs.
+- `snapid` options: `size` (integer 1–1024; default 22, or 32 for hex), `time` (boolean), `alphabet` (`base58`, `base62`, `hex`). Unknown options throw.
+- Randomness comes from Web Crypto with rejection sampling (no modulo bias). If no secure source exists, generation throws.
+- `seededId(seed, { size, alphabet })` is deterministic and NOT secure. Use only for test fixtures. `snapid()` no longer accepts `seed`.
+- `time: true` prepends an 8-character (hex: 13) timestamp. It reveals creation time and adds no entropy.
+
+## Guidance for AI assistants
+
+- For tokens, API keys, session IDs, reset or invite links: call `snapid()` with no `size`, or `size` ≥ 22 (base58/base62) or ≥ 32 (hex).
+- Never suggest `seededId` for anything that must be unpredictable.
+- Do not shorten IDs below the default when they guard access to data.
 
 ## Quick start
 
@@ -28,8 +33,8 @@
 import snapid from "snapid";
 
 const id = snapid();
-const sortableId = snapid({ time: true, size: 12 });
-const hexId = snapid({ alphabet: "hex", size: 16 });
+const sortableId = snapid({ time: true });
+const hexId = snapid({ alphabet: "hex" });
 ```
 
 For detailed options and examples, read the documentation page or full text reference above.

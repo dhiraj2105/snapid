@@ -6,4 +6,4 @@ Build the package and run the basic example:
 npm run example
 ```
 
-The example demonstrates the default API, the named compatibility API, all common alphabet choices, sortable timestamp IDs, and deterministic seeded IDs. It imports the compiled package entrypoint at `../dist/index.js`.
+The example demonstrates the default API, the named compatibility API, all common alphabet choices, sortable timestamp IDs, and deterministic seeded IDs via `seededId` (for tests only). It imports the compiled package entrypoint at `../dist/index.js`.

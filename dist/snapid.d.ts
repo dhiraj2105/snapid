@@ -1,13 +1,29 @@
-import type { SnapIdOptions } from "./types.js";
+import type { SeededIdOptions, SnapIdOptions } from "./types.js";
 /**
- * Generate a short identifier using secure random bytes.
+ * Generate an unpredictable, URL-safe identifier from cryptographically secure,
+ * unbiased random bytes. With default options it has at least 128 bits of entropy.
  *
- * @param options - Optional length, alphabet, timestamp, and seed settings.
+ * @param options - Optional length, alphabet, and timestamp settings.
  * @returns A URL-safe identifier.
- * @throws {TypeError} When an option has an unsupported type or value.
- * @throws {RangeError} When `size` is outside the supported range.
+ * @throws {TypeError} When options are not a plain object, contain an unknown key, or have a wrong type.
+ * @throws {RangeError} When `size` is outside 1–1024.
+ * @throws {Error} When no secure random source is available.
  */
 export declare function snapid(options?: SnapIdOptions): string;
+/**
+ * Generate a deterministic identifier: the same seed and options always give the same ID.
+ *
+ * NOT SECURE. Anyone who knows or can guess the seed can reproduce the ID. Use it
+ * only for test fixtures and repeatable sample data, never for tokens, secrets,
+ * session or reset links, or any ID that must not be guessed.
+ *
+ * @param seed - Non-empty string of at most 4096 characters.
+ * @param options - Optional length and alphabet settings.
+ * @returns A reproducible identifier.
+ * @throws {TypeError} When `seed` or options are invalid.
+ * @throws {RangeError} When `size` is outside 1–1024.
+ */
+export declare function seededId(seed: string, options?: SeededIdOptions): string;
 /** Backward-compatible named alias for {@link snapid}. */
 export declare const SnapId: typeof snapid;
 /** Default export for convenience. */

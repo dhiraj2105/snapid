@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.npmjs.org; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f6f7f8">
@@ -30,22 +32,12 @@
         "description": "A lightweight JavaScript and TypeScript short ID generator.",
         "url": "https://dhiraj2105.github.io/snapid/",
         "downloadUrl": "https://www.npmjs.com/package/snapid",
-        "softwareVersion": "1.0.10",
+        "softwareVersion": "2.0.0",
         "license": "https://opensource.org/license/isc-license-txt/",
         "codeRepository": "https://github.com/dhiraj2105/snapid"
       }
     </script>
-    <script>
-      (() => {
-        try {
-          const saved = localStorage.getItem("snapid-theme");
-          const preferred = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          document.documentElement.dataset.theme = saved || preferred;
-        } catch {
-          document.documentElement.dataset.theme = "light";
-        }
-      })();
-    </script>
+    <script src="theme.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -103,8 +95,8 @@
           <div class="hero-glow"></div>
           <div class="id-card">
             <div class="id-card-top"><span><i></i> GENERATED ID</span><span class="card-menu">···</span></div>
-            <div class="id-value" aria-label="Example identifier"><span>4f</span>k9<span>Qm</span>2x<span>Ab</span></div>
-            <div class="id-card-bottom"><span>base58&nbsp; / &nbsp;10 chars</span><span class="copy-hint">copy-ready</span></div>
+            <div class="id-value" aria-label="Example identifier"><span>4f</span>k9<span>Qm</span>2x<span>Ab</span>7Tn<span>Ws</span>cE3<span>Hv</span>pL</div>
+            <div class="id-card-bottom"><span>base58&nbsp; / &nbsp;22 chars · 128-bit</span><span class="copy-hint">copy-ready</span></div>
           </div>
           <div class="float-chip chip-left"><span class="chip-spark">✳</span> crypto-secure</div>
           <div class="float-chip chip-right"><span class="chip-check">✓</span> URL-safe</div>
@@ -162,7 +154,7 @@
           <div class="feature-grid">
             <article class="feature-card">
               <div class="feature-icon icon-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
-              <h3>Secure by default</h3><p>Uses cryptographic randomness from Node.js or the Web Crypto API. No weak fallbacks.</p><span class="feature-index">01 / SECURITY</span>
+              <h3>Secure by default</h3><p>Uses unbiased cryptographic randomness from the Web Crypto API. No weak fallbacks.</p><span class="feature-index">01 / SECURITY</span>
             </article>
             <article class="feature-card">
               <div class="feature-icon icon-spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"></path><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z"></path></svg></div>
@@ -188,7 +180,7 @@
         <div class="example-list">
           <article class="example-row">
             <div class="example-description"><span class="example-number">01</span><div><h3>Make an ID</h3><p>Ten characters, Base58, no config required.</p></div></div>
-            <div class="example-code"><code><span class="code-purple">const</span> id = snapid();</code><span class="example-output">"4fk9Qm2xAb"</span><button class="copy-button" type="button" data-copy="const id = snapid();" aria-label="Copy default ID example"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
+            <div class="example-code"><code><span class="code-purple">const</span> id = snapid();</code><span class="example-output">"4fk9Qm2xAb7TnWscE3HvpL"</span><button class="copy-button" type="button" data-copy="const id = snapid();" aria-label="Copy default ID example"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
           </article>
           <article class="example-row">
             <div class="example-description"><span class="example-number">02</span><div><h3>Pick a length</h3><p>Get exactly the random segment size you ask for.</p></div></div>
@@ -200,10 +192,10 @@
           </article>
           <article class="example-row">
             <div class="example-description"><span class="example-number">04</span><div><h3>Choose an alphabet</h3><p>Base58, Base62, or lowercase hexadecimal.</p></div></div>
-            <div class="example-code"><code><span class="code-purple">const</span> id = snapid({ alphabet: <span class="code-green">"hex"</span> });</code><span class="example-output">a3f90c1b42</span><button class="copy-button" type="button" data-copy='const id = snapid({ alphabet: "hex" });' aria-label="Copy alphabet example"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
+            <div class="example-code"><code><span class="code-purple">const</span> id = snapid({ alphabet: <span class="code-green">"hex"</span> });</code><span class="example-output">a3f90c1b42…</span><button class="copy-button" type="button" data-copy='const id = snapid({ alphabet: "hex" });' aria-label="Copy alphabet example"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
           </article>
         </div>
-        <div class="seed-note"><span class="note-icon">i</span><p><strong>About seeds</strong> — Seeded output is reproducible, not secret. Use it for fixtures and repeatable IDs, never for passwords, tokens, or anything that must be unpredictable.</p><a href="#security">Read the security note <span aria-hidden="true">→</span></a></div>
+        <div class="seed-note"><span class="note-icon">i</span><p><strong>About seeds</strong> — Reproducible IDs live in a separate function, <code>seededId(seed)</code>, so <code>snapid()</code> is always unpredictable. Seeded output is not secret: use it only for fixtures and sample data, never for tokens, links, or anything that must not be guessed.</p><a href="#security">Read the security note <span aria-hidden="true">→</span></a></div>
       </section>
 
       <section class="api-section section" id="api" aria-labelledby="api-title">
@@ -213,13 +205,12 @@
             <table class="api-table">
               <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
               <tbody>
-                <tr><th scope="row"><code>size</code></th><td><code>number</code></td><td><code>10</code></td><td>Random segment length. Whole number from 1 to 1024.</td></tr>
-                <tr><th scope="row"><code>time</code></th><td><code>boolean</code></td><td><code>false</code></td><td>Prepend a fixed-width timestamp for sortable IDs.</td></tr>
+                <tr><th scope="row"><code>size</code></th><td><code>number</code></td><td><code>22</code> (<code>32</code> for hex)</td><td>Random segment length, 1 to 1024. The defaults give at least 128 bits of entropy.</td></tr>
+                <tr><th scope="row"><code>time</code></th><td><code>boolean</code></td><td><code>false</code></td><td>Prepend a fixed-width timestamp for sortable IDs. Reveals the creation time.</td></tr>
                 <tr><th scope="row"><code>alphabet</code></th><td><code>string</code></td><td><code>"base58"</code></td><td>Select <code>base58</code>, <code>base62</code>, or <code>hex</code>.</td></tr>
-                <tr><th scope="row"><code>seed</code></th><td><code>string</code></td><td><code>—</code></td><td>Make output deterministic for the same seed and options.</td></tr>
               </tbody>
             </table>
-            <div class="api-footnote"><span class="api-info">↳</span> Invalid option types throw <code>TypeError</code>. Out-of-range sizes throw <code>RangeError</code>.</div>
+            <div class="api-footnote"><span class="api-info">↳</span> Unknown options and invalid types throw <code>TypeError</code>. Out-of-range sizes throw <code>RangeError</code>.</div>
           </div>
         </div>
       </section>
@@ -227,7 +218,7 @@
       <section class="security-section section shell" id="security" aria-labelledby="security-title">
         <div class="security-card">
           <div class="security-art" aria-hidden="true"><div class="security-ring ring-a"></div><div class="security-ring ring-b"></div><div class="security-shield"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></div><span class="security-orbit-dot"></span></div>
-          <div class="security-copy"><p class="kicker">A NOTE ON SECURITY</p><h2 id="security-title">Random should mean<br><span>random.</span></h2><p>Unseeded IDs use cryptographic randomness from Node.js or Web Crypto. If a secure source isn't available, Snapid throws rather than silently falling back to weak randomness.</p><p>Seeded generation is deterministic by design. It is useful for tests and repeatable data, but it is <strong>not cryptographically secure</strong>.</p><a class="text-link" href="https://github.com/dhiraj2105/snapid#runtime-behavior" target="_blank" rel="noopener noreferrer">More about runtime behavior <span aria-hidden="true">↗</span></a></div>
+          <div class="security-copy"><p class="kicker">A NOTE ON SECURITY</p><h2 id="security-title">Random should mean<br><span>random.</span></h2><p>Unseeded IDs use unbiased cryptographic randomness from Web Crypto. If a secure source isn't available, Snapid throws rather than silently falling back to weak randomness.</p><p>Default IDs carry at least 128 bits of entropy, enough for tokens and unguessable links. Seeded generation, via the separate <code>seededId()</code>, is deterministic by design and <strong>not cryptographically secure</strong>.</p><a class="text-link" href="https://github.com/dhiraj2105/snapid#security" target="_blank" rel="noopener noreferrer">More about runtime behavior <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
 

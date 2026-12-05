@@ -69,3 +69,26 @@
 - Added SEO metadata, structured data, sitemap, robots file, and LLM/RAG-friendly `llms.txt` references.
 - Added a GitHub Actions workflow to deploy `docs/` to GitHub Pages from the `main` branch.
 - Linked the npm package homepage and project README to the documentation website.
+
+## Randomness and runtime fixes
+
+- Removed modulo bias: `snapid()` now uses rejection sampling, so every base58/base62 character is equally likely. Hex output is unchanged.
+- Seeded base58/base62 IDs differ from earlier releases because of the new sampling. Seeded hex IDs are unchanged.
+- Dropped the top-level `module` import (`createRequire`) that stopped the package loading in browsers and Deno. All runtimes now use `globalThis.crypto.getRandomValues`, and `engines.node` is set to `>=20`.
+- Documented the bias of the low-level `encodeBase` utility.
+- Removed a commented-out test block.
+
+## 2.0.0 — security hardening (breaking)
+
+- Fixed: `alphabet: "constructor"` (or any inherited property name) passed validation and returned the constant string `"undefined"` for every call. Alphabet names are now checked as own properties everywhere.
+- Fixed: exported `ALPHABETS`/`DEFAULTS` could be mutated by any code, changing every ID. All constants are now frozen.
+- Default length raised from 10 to 22 (32 for hex) so defaults give at least 128 bits of entropy.
+- Seeded generation moved to `seededId(seed, options)`. `snapid({ seed })` now throws, so predictable IDs cannot be produced by accident. `getRandomBytes` no longer accepts a seed. Seeds must be non-empty and at most 4096 characters.
+- Unknown option keys and non-object options throw `TypeError`. Options are copied without their prototype, so prototype pollution cannot change defaults.
+- Web Crypto is captured at module load so later monkeypatching cannot weaken it. `getRandomBytes` fills buffers larger than 65,536 bytes in chunks.
+- Base58/base62 timestamp prefixes widened from 7 to 8 characters. The 7-character base58 prefix would overflow in December 2039 and break sorting. An overflowing or invalid clock now throws.
+- CI: least-privilege permissions, actions pinned to commit SHAs, `persist-credentials: false`, `npm ci --ignore-scripts`, `npm audit` and `npm audit signatures`, tests on Node 20/22/24 and pull requests, a check that committed `dist/` matches source, and an `npm` deployment environment for publishing.
+- Added Dependabot for npm and GitHub Actions, `SECURITY.md`, and a stricter `.gitignore`.
+- Docs site: strict Content Security Policy, inline script moved to `theme.js`, stored theme value validated.
+- Updated vulnerable dev dependencies (vitest and its dependencies) via `npm audit fix`.
+- README, `llms.txt`, and `llms-full.txt` now include size guidance and explicit instructions for AI assistants.

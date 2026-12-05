@@ -1,6 +1,6 @@
 {
   "name": "snapid",
-  "version": "1.0.10",
+  "version": "2.0.0",
   "description": "Fast, secure, URL-safe, short unique ID generator for Node.js, browser, and Deno",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -14,7 +14,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "SECURITY.md"
   ],
   "scripts": {
     "clean": "rm -rf dist",
@@ -45,9 +46,13 @@
     "url": "https://github.com/dhiraj2105/snapid/issues"
   },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
     "@types/node": "^24.9.2",
     "typescript": "^5.9.3",
     "vitest": "^4.0.5"
-  }
+  },
+  "sideEffects": false
 }
