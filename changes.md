@@ -92,3 +92,15 @@
 - Docs site: strict Content Security Policy, inline script moved to `theme.js`, stored theme value validated.
 - Updated vulnerable dev dependencies (vitest and its dependencies) via `npm audit fix`.
 - README, `llms.txt`, and `llms-full.txt` now include size guidance and explicit instructions for AI assistants.
+
+## Website redesign (package stays at 2.0.0)
+
+- Rebuilt the documentation site on the original snapid palette: lime `#c4f169` on green-tinted neutrals, with a deeper green for readable links and lime highlighting for timestamps. The type is Schibsted Grotesk and Martian Mono, self-hosted with their OFL licences.
+- Added a live playground that runs the real package (copied to `docs/vendor/snapid` by `npm run docs:vendor`). It shows bits of randomness, a plain-language safety rating, the odds of a repeat, and the matching code.
+- New sections: a comparison with `crypto.randomUUID()` and `Math.random()`, three-step setup with package-manager tabs, use-case recipes, an API reference, a security summary, and an FAQ.
+- Navigation highlights the section in view. There is a mobile menu, an R shortcut for a new ID, and copy buttons with confirmation.
+- The live npm version and monthly downloads load from the npm APIs.
+- Accessibility: keyboard-operable tabs, screen-reader announcements, a skip link, and reduced-motion support. axe reports no violations in light or dark mode.
+- The page is about 173 kB uncompressed, including fonts. It uses no frameworks or third-party scripts, and keeps a strict CSP.
+- Fixed old copy that still said default IDs are ten characters.
+- CI now checks that `docs/vendor` matches the build.

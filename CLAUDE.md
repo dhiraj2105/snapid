@@ -7,6 +7,7 @@ Zero-dependency TypeScript library (npm: `snapid`) that generates short, URL-saf
 - `npm test` — vitest (tests import from `src/`, not `dist/`)
 - `npm run build` — clean + `tsc` into `dist/`
 - `npm run example` — build, then run `examples/basic.mjs`
+- `npm run docs:vendor` — copy `dist/*.js` into `docs/vendor/snapid` for the website playground. Run it after every build that changes `dist/`.
 
 ## Layout
 
@@ -17,7 +18,7 @@ Zero-dependency TypeScript library (npm: `snapid`) that generates short, URL-saf
 - `src/utils/time.ts` — fixed-width prefix from `Date.now()` (base58/base62: 8 chars, hex: 13) so IDs sort by creation time. Throws rather than overflow.
 - `src/constants.ts` — frozen `ALPHABETS`, `DEFAULT_SIZES` (128-bit: 22/22/32), `DEFAULTS`, `MAX_SIZE = 1024`, `MAX_SEED_LENGTH`.
 - `src/index.ts` — public exports. Anything new that should be public must be added here.
-- `docs/` — static GitHub Pages site (plain HTML/CSS/JS, no build) plus `llms.txt` and `llms-full.txt`. A strict CSP is set in `index.html`: no inline scripts or styles, and only `api.npmjs.org` for fetches.
+- `docs/` — static GitHub Pages site, plain HTML/CSS/JS with no build step. `script.js` is an ES module, and its playground imports the real package from `docs/vendor/snapid/`. That copy is made by `npm run docs:vendor`, and CI fails if it is out of date. Fonts are self-hosted in `docs/fonts/`. A strict CSP in `index.html` forbids inline scripts, inline `style` attributes and third-party origins except the npm APIs. Website-only changes do not need a version bump.
 
 ## Security rules
 

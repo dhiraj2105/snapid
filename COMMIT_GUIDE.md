@@ -1,67 +1,40 @@
-# Commit Guide — 2.0.0 Security Hardening
+# Commit Guide — Website Redesign
 
-This guide covers only the latest change set: the security hardening that ships as `2.0.0`. It is a major version because the default length, the seed API, the timestamp width, and the minimum Node.js version all changed.
+This guide covers only the latest change set: a redesign of the documentation website. The npm package is unchanged and stays at `2.0.0`, so there is **no version bump, no tag, and no npm publish**.
 
 ## Commit messages by file
 
-### Library source and build output
-- `src/utils/validate.ts` — `feat: add shared option, alphabet, and size validation`
-- `src/constants.ts` — `feat!: freeze constants and raise default size to 128 bits`
-- `src/types.ts` — `feat!: drop seed from SnapIdOptions and add SeededIdOptions`
-- `src/snapid.ts` — `feat!: move seeded generation to seededId and reject unknown options`
-- `src/utils/random.ts` — `fix: capture Web Crypto at load and chunk large requests`
-- `src/utils/encode.ts` — `fix: reject inherited alphabet names and add unbiased sampling`
-- `src/utils/time.ts` — `fix!: widen base58/base62 timestamp prefix to 8 characters`
-- `src/index.ts` — `feat: export seededId and new constants`
-- `dist/**` — `build: regenerate dist for 2.0.0`
+### Website
+- `docs/index.html` — `feat(docs): redesign site with live playground, recipes, and FAQ`
+- `docs/styles.css` — `style(docs): restyle site in the lime palette with responsive layout and motion`
+- `docs/script.js` — `feat(docs): add playground, tabs, section nav, and copy feedback`
+- `docs/fonts/*.woff2` — `feat(docs): self-host Schibsted Grotesk and Martian Mono`
+- `docs/fonts/OFL-*.txt` — `docs: add font licenses`
+- `docs/vendor/snapid/**` — `build(docs): vendor the built package for the playground`
 
-### Tests
-- `tests/snapid.test.ts` — `test: cover validation, tamper resistance, bias, and seeded IDs`
+### Tooling
+- `scripts/vendor-docs.mjs` — `build: add script that copies dist into docs/vendor`
+- `package.json` — `chore: add docs:vendor script`
+- `.github/workflows/publish.yml` — `ci: check docs/vendor matches the build`
 
-### CI and repository
-- `.github/workflows/publish.yml` — `ci: pin actions, least-privilege permissions, audit and dist checks`
-- `.github/workflows/pages.yml` — `ci: pin pages actions and drop persisted credentials`
-- `.github/dependabot.yml` — `ci: add Dependabot for npm and GitHub Actions`
-- `.gitignore` — `chore: ignore env files, npmrc, and package tarballs`
-- `package.json` — `chore!: release 2.0.0, require Node.js 20+, mark side-effect free`
-- `package-lock.json` — `chore: update dev dependencies and sync lockfile to 2.0.0`
-
-### Documentation
-- `SECURITY.md` — `docs: add security policy and reporting process`
-- `README.md` — `docs: document security model, size guidance, and 2.x upgrade`
-- `docs/index.html` — `docs: add CSP and update site for 2.0.0`
-- `docs/theme.js` — `refactor: move inline theme script to a file for CSP`
-- `docs/llms.txt` — `docs: update LLM index for 2.0.0 with AI guidance`
-- `docs/llms-full.txt` — `docs: rewrite full LLM reference for 2.0.0`
-- `examples/basic.mjs`, `examples/README.md` — `docs: update examples for seededId and 128-bit defaults`
-- `changes.md` — `docs: record 2.0.0 security hardening`
-- `CLAUDE.md` — `docs: add project guide for AI assistants`
-- `COMMIT_GUIDE.md` — `docs: add commit and release instructions for 2.0.0`
+### Notes
+- `changes.md` — `docs: record website redesign`
+- `CLAUDE.md` — `docs: describe the docs playground and vendor step`
+- `COMMIT_GUIDE.md` — `docs: add commit guide for the website redesign`
 
 ## Suggested commits
 
-Commit in four groups so each step builds and tests on its own:
+Commit in two groups:
 
 ```text
-feat!: harden ID generation and release 2.0.0
-
-BREAKING CHANGE: default size is 22 (32 for hex); seed moved from snapid() to
-seededId(); base58/base62 timestamp prefixes are 8 characters; Node.js 20+ required.
+feat(docs): redesign website with a live playground running the real package
 ```
 
 ```text
-ci: harden workflows, pin actions, and add Dependabot
+chore: add docs vendor step, CI check, and notes for the website redesign
 ```
 
-```text
-docs: document 2.0.0 security model and add CSP to docs site
-```
-
-```text
-docs: add project guide, security policy, and 2.0.0 commit guide
-```
-
-## Test, commit, push, and publish
+## Check, commit, and push
 
 Check everything first:
 
@@ -69,47 +42,32 @@ Check everything first:
 npm ci
 npm test
 npm run build
-npm run example
+npm run docs:vendor
+git status --short dist docs/vendor   # must not list any modified files
 ```
+
+To preview the site locally, run `python3 -m http.server 8000 --directory docs` and open http://localhost:8000.
 
 Commit:
 
 ```bash
-git add src dist tests package.json package-lock.json
-git commit -m "feat!: harden ID generation and release 2.0.0" \
-  -m "BREAKING CHANGE: default size is 22 (32 for hex); seed moved from snapid() to seededId(); base58/base62 timestamp prefixes are 8 characters; Node.js 20+ required."
+git add docs scripts/vendor-docs.mjs package.json
+git commit -m "feat(docs): redesign website with a live playground running the real package"
 
-git add .github .gitignore
-git commit -m "ci: harden workflows, pin actions, and add Dependabot"
-
-git add README.md docs examples changes.md
-git commit -m "docs: document 2.0.0 security model and add CSP to docs site"
-
-git add CLAUDE.md SECURITY.md COMMIT_GUIDE.md
-git commit -m "docs: add project guide, security policy, and 2.0.0 commit guide"
+git add .github/workflows/publish.yml changes.md CLAUDE.md COMMIT_GUIDE.md
+git commit -m "chore: add docs vendor step, CI check, and notes for the website redesign"
 ```
 
-Push `main` first. Wait until the **Build, Test, and Publish Snapid** workflow passes on GitHub before tagging:
+Push:
 
 ```bash
 git push origin main
 ```
 
-Then tag to publish to npm:
+Pushing `main` runs the tests (including the new `docs/vendor` check) and deploys the site to GitHub Pages, because files in `docs/` changed. Do **not** create a tag: a `v*` tag would try to publish `2.0.0` to npm again and fail.
 
-```bash
-git tag v2.0.0
-git push origin v2.0.0
-```
+After the deploy finishes, open https://dhiraj2105.github.io/snapid/ and hard-refresh (Ctrl+Shift+R) to skip the cached old stylesheet.
 
-Pushing `main` runs the tests and deploys the documentation site. Pushing `v2.0.0` runs the tests again and then publishes to npm with provenance. Publishing uses the `NPM_TOKEN` repository secret and the `npm` environment, which GitHub creates on the first run if it does not exist. The workflow checks that the tag matches the `package.json` version.
+## Later releases
 
-If publishing fails after the tag is pushed, fix the problem, then move the tag:
-
-```bash
-git tag -d v2.0.0
-git push origin :refs/tags/v2.0.0
-# fix, commit, push main, then tag and push again
-```
-
-After publishing, check https://www.npmjs.com/package/snapid shows `2.0.0` with a provenance badge.
+When `src/` changes, run `npm run build && npm run docs:vendor` before committing so the website playground runs the new code. CI fails if you forget.

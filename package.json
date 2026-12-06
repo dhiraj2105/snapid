@@ -22,7 +22,8 @@
     "build": "npm run clean && tsc",
     "test": "vitest --run",
     "example": "npm run build && node examples/basic.mjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "docs:vendor": "node scripts/vendor-docs.mjs"
   },
   "keywords": [
     "snapid",
