@@ -48,8 +48,16 @@ jobs:
       - name: Build package
         run: npm run build
 
-      - name: Check committed dist matches source
-        run: git diff --exit-code -- dist
+      - name: Copy build into the docs playground
+        run: npm run docs:vendor
+
+      - name: Check committed dist and docs/vendor match source
+        run: |
+          if [ -n "$(git status --porcelain -- dist docs/vendor)" ]; then
+            git status --porcelain -- dist docs/vendor
+            echo "Run npm run build && npm run docs:vendor, then commit the result."
+            exit 1
+          fi
 
   publish:
     needs: build-and-test
