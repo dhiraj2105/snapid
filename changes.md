@@ -104,3 +104,8 @@
 - The page is about 173 kB uncompressed, including fonts. It uses no frameworks or third-party scripts, and keeps a strict CSP.
 - Fixed old copy that still said default IDs are ten characters.
 - CI now checks that `docs/vendor` matches the build.
+
+## Author link (package stays at 2.0.0)
+
+- Linked the author's portfolio, https://dhirajkumar.co.in/, from the website footer (name and "About the author"), a `<link rel="author">` tag, the schema.org JSON-LD, the README, and `llms.txt` / `llms-full.txt`.
+- The `package.json` author field now includes the portfolio URL. npm shows it from the next published release.

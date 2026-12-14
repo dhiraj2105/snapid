@@ -469,6 +469,8 @@ html[data-theme="dark"] .closing .link { color: var(--link); }
 .footer { padding-block: 48px 56px; border-top: 1px solid var(--rule); }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
 .footer-brand p { margin-top: 12px; color: var(--slate); font-size: 14.5px; }
+.footer-author { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 3px; }
+.footer-author:hover { color: var(--link); }
 .footer-nav { display: flex; gap: 64px; }
 .footer-nav div { display: grid; align-content: start; gap: 8px; }
 .footer-nav h2 { margin-bottom: 4px; font-size: 14px; font-weight: 700; }

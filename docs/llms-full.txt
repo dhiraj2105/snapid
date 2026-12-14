@@ -97,3 +97,4 @@ Entropy in bits = size × log2(alphabet length). base58 ≈ 5.86 bits/char, base
 - npm: https://www.npmjs.com/package/snapid
 - Issues: https://github.com/dhiraj2105/snapid/issues
 - README: https://github.com/dhiraj2105/snapid/blob/main/README.md
+- Author: Dhiraj Kumar, https://dhirajkumar.co.in/

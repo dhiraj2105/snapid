@@ -36,7 +36,10 @@
     "uuid",
     "dhiraj kumar"
   ],
-  "author": "Dhiraj Kumar",
+  "author": {
+    "name": "Dhiraj Kumar",
+    "url": "https://dhirajkumar.co.in/"
+  },
   "license": "ISC",
   "repository": {
     "type": "git",

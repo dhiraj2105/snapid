@@ -184,6 +184,10 @@ Contributions are welcome! You can help by reporting bugs, suggesting improvemen
 
 For larger changes, please open an issue first to discuss the approach. Keep pull requests focused and avoid including unrelated changes.
 
+## Author
+
+Built by [Dhiraj Kumar](https://dhirajkumar.co.in/), full-stack software developer. See more of my work at [dhirajkumar.co.in](https://dhirajkumar.co.in/).
+
 ## License
 
 ISC

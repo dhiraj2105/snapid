@@ -10,6 +10,7 @@
 - [Source repository](https://github.com/dhiraj2105/snapid)
 - [npm package](https://www.npmjs.com/package/snapid)
 - [Issue tracker](https://github.com/dhiraj2105/snapid/issues)
+- [Author: Dhiraj Kumar](https://dhirajkumar.co.in/)
 
 ## Key facts
 
